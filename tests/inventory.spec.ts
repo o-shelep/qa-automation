@@ -4,7 +4,7 @@ import { PRODUCTS } from './data/factories';
 test.describe('Каталог товарів', () => {
   test('каталог містить шість товарів', async ({ inventoryPage }) => {
     await expect(inventoryPage.title).toHaveText('Products');
-    await expect(inventoryPage.cards).toHaveCount(7);
+    await expect(inventoryPage.cards).toHaveCount(6);
   });
 
   test('сортування за зростанням ціни', async ({ inventoryPage }) => {
