@@ -13,7 +13,7 @@ test.describe('Каталог товарів', () => {
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
   });
 
-  test('додавання товару оновлює лічильник кошика', async ({ inventoryPage }) => {
+  test('додавання товару оновлює лічильник кошика', { tag: '@smoke' }, async ({ inventoryPage }) => {
     await expect(inventoryPage.header.cartBadge).toHaveCount(0);
     await inventoryPage.product(PRODUCTS.backpack).addToCart();
     await expect(inventoryPage.header.cartBadge).toHaveText('1');

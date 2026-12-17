@@ -1,6 +1,6 @@
 import { test as setup, expect } from '@playwright/test';
 import { LoginPage } from './pages/login.page';
-import { USERS } from './data/factories';
+import { USERS } from './data/credentials';
 
 const authFile = '.auth/standard.json';
 

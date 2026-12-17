@@ -7,7 +7,7 @@ test.describe('Оформлення з підготовленим кошиком
   test.describe('два товари', () => {
     test.use({ cartItems: [PRODUCTS.backpack, PRODUCTS.bikeLight] });
 
-    test('успішне оформлення очищає кошик', async ({ preparedCart, checkoutPage }) => {
+    test('успішне оформлення очищає кошик', { tag: '@smoke' }, async ({ preparedCart, checkoutPage }) => {
       await preparedCart.checkout();
       await checkoutPage.fillCustomer(makeCustomer());
       await expect(checkoutPage.items).toHaveCount(2);

@@ -4,10 +4,13 @@
   "description": "",
   "scripts": {
     "test": "playwright test",
-    "test:isolation": "playwright test --workers=4 --repeat-each=5",
-    "test:variant": "playwright test tests/variant",
-    "report": "playwright show-report",
-    "codegen": "playwright codegen https://www.saucedemo.com"
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep-invert @smoke",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "allure:generate": "allure generate allure-results --clean -o allure-report",
+    "allure:open": "allure open allure-report",
+    "report": "playwright show-report"
   },
   "keywords": [],
   "author": "",
@@ -17,7 +20,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "1.63.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
     "@types/supertest": "^7.2.1",

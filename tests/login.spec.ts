@@ -1,5 +1,8 @@
 import { test, expect } from './fixtures';
-import { USERS } from './data/factories';
+import { USERS } from './data/credentials';
+
+// Трасування вимкнено для всього файлу: у ньому зберігалися б уведені облікові дані
+test.use({ trace: 'off' });
 
 test.describe('Вхід до системи', () => {
   // Тести входу не повинні мати збереженої сесії
@@ -9,7 +12,7 @@ test.describe('Вхід до системи', () => {
     await loginPage.open();
   });
 
-  test('користувач із коректними даними потрапляє до каталогу', async ({ page, loginPage }) => {
+  test('користувач із коректними даними потрапляє до каталогу', { tag: '@smoke' }, async ({ page, loginPage }) => {
     await loginPage.loginAs(USERS.standard.username, USERS.standard.password);
     await expect(page).toHaveURL(/inventory\.html/);
   });

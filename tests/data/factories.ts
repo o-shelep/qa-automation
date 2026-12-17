@@ -20,12 +20,6 @@ export function makePhrase(words = 3): string {
   return faker.lorem.words(words);
 }
 
-// Облікові записи стенда (не генеруються: їх задає застосунок)
-export const USERS = {
-  standard: { username: 'standard_user', password: 'secret_sauce' },
-  locked: { username: 'locked_out_user', password: 'secret_sauce' },
-} as const;
-
 export const PRODUCTS = {
   backpack: 'Sauce Labs Backpack',
   bikeLight: 'Sauce Labs Bike Light',

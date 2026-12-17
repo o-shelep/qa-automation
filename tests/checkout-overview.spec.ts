@@ -12,24 +12,31 @@ test.describe('Огляд замовлення: підсумкова сума', 
     inventoryPage, cartPage, checkoutPage,
   }) => {
     const prices: number[] = [];
-    for (const name of ITEMS) {
-      const card = inventoryPage.product(name);
-      await expect(card.price).toHaveText(/^\$\d+\.\d{2}$/);
-      prices.push(await card.priceValue());
-      await card.addToCart();
-    }
-    await inventoryPage.header.openCart();
-    await cartPage.checkout();
-    await checkoutPage.fillCustomer(makeCustomer());
-
-    await expect(checkoutPage.items).toHaveCount(ITEMS.length);
-    for (const [i, name] of ITEMS.entries()) {
-      await expect(checkoutPage.item(name).price).toHaveText(usd(prices[i]));
-    }
-    const subtotal = cents(prices.reduce((sum, p) => sum + p, 0));
-    const tax = cents(subtotal * TAX_RATE);
-    await expect(checkoutPage.summary.subtotal).toHaveText(`Item total: ${usd(subtotal)}`);
-    await expect(checkoutPage.summary.tax).toHaveText(`Tax: ${usd(tax)}`);
-    await expect(checkoutPage.summary.total).toHaveText(`Total: ${usd(cents(subtotal + tax))}`);
+    await test.step('Зчитати ціни й додати товари до кошика', async () => {
+      for (const name of ITEMS) {
+        const card = inventoryPage.product(name);
+        await expect(card.price).toHaveText(/^\$\d+\.\d{2}$/);
+        prices.push(await card.priceValue());
+        await card.addToCart();
+      }
+    });
+    await test.step('Перейти до огляду замовлення', async () => {
+      await inventoryPage.header.openCart();
+      await cartPage.checkout();
+      await checkoutPage.fillCustomer(makeCustomer());
+    });
+    await test.step('Перевірити позиції замовлення', async () => {
+      await expect(checkoutPage.items).toHaveCount(ITEMS.length);
+      for (const [i, name] of ITEMS.entries()) {
+        await expect(checkoutPage.item(name).price).toHaveText(usd(prices[i]));
+      }
+    });
+    await test.step('Перевірити Item total, податок і Total', async () => {
+      const subtotal = cents(prices.reduce((sum, p) => sum + p, 0));
+      const tax = cents(subtotal * TAX_RATE);
+      await expect(checkoutPage.summary.subtotal).toHaveText(`Item total: ${usd(subtotal)}`);
+      await expect(checkoutPage.summary.tax).toHaveText(`Tax: ${usd(tax)}`);
+      await expect(checkoutPage.summary.total).toHaveText(`Total: ${usd(cents(subtotal + tax))}`);
+    });
   });
 });
