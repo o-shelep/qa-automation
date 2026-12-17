@@ -3,6 +3,7 @@
 name: Regression (single job)
 
 on:
+  pull_request:
   workflow_dispatch:
 
 env:

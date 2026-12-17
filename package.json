@@ -1,5 +1,5 @@
 {
-  "name": "qa-api-lab",
+  "name": "qa-automation-lab9",
   "version": "1.0.0",
   "description": "",
   "scripts": {
@@ -15,24 +15,16 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "dependencies": {
-    "express": "^5.3.0"
-  },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "1.63.0",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.6",
-    "@types/supertest": "^7.2.1",
-    "@vitest/coverage-v8": "^5.0.5",
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
-    "msw": "^2.15.0",
-    "newman": "^6.2.3",
-    "supertest": "^7.3.1",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.5"
-  },
-  "type": "module"
+    "@types/node": "^26.6.11",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0"
+  }
 }
