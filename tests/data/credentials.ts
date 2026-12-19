@@ -1,7 +1,7 @@
 // Облікові дані тестових користувачів НЕ зберігаються в коді.
 // Локально їх задає файл .env (не потрапляє в git і в образ),
 // у конвеєрі - GitHub Secrets, передані як змінні середовища.
-function requireEnv(name: string): string {
+export function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
     throw new Error(
@@ -21,6 +21,10 @@ export interface Credentials {
 export const USERS = {
   get standard(): Credentials {
     return { username: requireEnv('SAUCE_USERNAME'), password: requireEnv('SAUCE_PASSWORD') };
+  },
+  // ЛР10, крок 5: користувач із навмисно неправильними зображеннями товарів
+  get problem(): Credentials {
+    return { username: requireEnv('SAUCE_PROBLEM_USERNAME'), password: requireEnv('SAUCE_PASSWORD') };
   },
   get locked(): Credentials {
     return { username: requireEnv('SAUCE_LOCKED_USERNAME'), password: requireEnv('SAUCE_PASSWORD') };

@@ -1,9 +1,13 @@
 node_modules/
-coverage/
-dist/
 test-results/
 playwright-report/
 blob-report/
+allure-results/
+allure-report/
+# Файл стану містить сесійні дані
+.auth/
+# Облікові дані - лише локально
 .env
-.DS_Store
-*.log
+
+# ЛР10: журнали й знімки MCP-сервера агентів Playwright
+.playwright-mcp/

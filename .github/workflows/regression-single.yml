@@ -1,5 +1,5 @@
 # Допоміжний робочий процес для вимірювання часу повного набору БЕЗ шардування.
-# Запускається вручну: Actions → Regression (single job) → Run workflow.
+# Запускається для pull request (паралельно з Tests) або вручну.
 name: Regression (single job)
 
 on:
@@ -10,6 +10,9 @@ env:
   SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
   SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
   SAUCE_LOCKED_USERNAME: ${{ secrets.SAUCE_LOCKED_USERNAME }}
+  SAUCE_PROBLEM_USERNAME: ${{ secrets.SAUCE_PROBLEM_USERNAME }}
+  INTERNET_BASIC_USER: ${{ secrets.INTERNET_BASIC_USER }}
+  INTERNET_BASIC_PASSWORD: ${{ secrets.INTERNET_BASIC_PASSWORD }}
 
 jobs:
   regression:

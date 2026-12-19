@@ -12,6 +12,9 @@ env:
   SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
   SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
   SAUCE_LOCKED_USERNAME: ${{ secrets.SAUCE_LOCKED_USERNAME }}
+  SAUCE_PROBLEM_USERNAME: ${{ secrets.SAUCE_PROBLEM_USERNAME }}
+  INTERNET_BASIC_USER: ${{ secrets.INTERNET_BASIC_USER }}
+  INTERNET_BASIC_PASSWORD: ${{ secrets.INTERNET_BASIC_PASSWORD }}
 
 jobs:
   # Рівень 1: швидкі перевірки без браузерів
@@ -26,9 +29,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
+      # Рівень модульних тестів (Vitest): секунди, без браузера
+      - run: npx vitest run
       - name: Перевірити, що секрети задано
         run: |
-          for name in SAUCE_USERNAME SAUCE_PASSWORD SAUCE_LOCKED_USERNAME; do
+          for name in SAUCE_USERNAME SAUCE_PASSWORD SAUCE_LOCKED_USERNAME SAUCE_PROBLEM_USERNAME INTERNET_BASIC_USER INTERNET_BASIC_PASSWORD; do
             if [ -z "${!name}" ]; then
               echo "::error::Секрет $name не задано (Settings → Secrets and variables → Actions)"
               exit 1
@@ -85,10 +90,11 @@ jobs:
           path: allure-results/
           retention-days: 7
 
-  # Об'єднаний звіт формується завжди - саме при падінні він і потрібен
+  # Об'єднаний звіт формується і при падінні регресії (саме тоді він і потрібен),
+  # але не тоді, коли регресію пропущено через падіння quick/smoke або прогін скасовано
   report:
     needs: regression
-    if: always()
+    if: ${{ !cancelled() && needs.regression.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

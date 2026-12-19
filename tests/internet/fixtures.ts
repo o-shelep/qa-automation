@@ -5,7 +5,7 @@ import { TablePage } from './pages/table.page';
 import { AlertsPage } from './pages/alerts.page';
 import { UploadPage, DownloadPage } from './pages/files.page';
 import { WindowsPage, EditorPage } from './pages/windows.page';
-import { DynamicLoadingPage, DynamicControlsPage } from './pages/dynamic.page';
+import { DynamicLoadingPage, DynamicControlsPage, DynamicContentPage } from './pages/dynamic.page';
 
 type Pages = {
   dropdownPage: DropdownPage;
@@ -19,6 +19,7 @@ type Pages = {
   editorPage: EditorPage;
   dynamicLoadingPage: DynamicLoadingPage;
   dynamicControlsPage: DynamicControlsPage;
+  dynamicContentPage: DynamicContentPage;
 };
 
 // Кожна фікстура створює об'єкт і відкриває його сторінку
@@ -41,6 +42,7 @@ export const test = seededTest.extend<Pages>({
   editorPage: opened((p) => new EditorPage(p)),
   dynamicLoadingPage: opened((p) => new DynamicLoadingPage(p)),
   dynamicControlsPage: opened((p) => new DynamicControlsPage(p)),
+  dynamicContentPage: opened((p) => new DynamicContentPage(p)),
 });
 
 export { expect };

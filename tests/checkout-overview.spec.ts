@@ -1,11 +1,11 @@
 import { test, expect } from './fixtures';
-import { makeCustomer, PRODUCTS } from './data/factories';
+import { makeCustomer, PRODUCTS, CATALOG_PRICES } from './data/factories';
+import { orderTotals, usd } from '../src/pricing';
 
-// Варіант 9 ЛР6 після рефакторингу: підсумкова сума на сторінці огляду
+// Варіант 9 ЛР6 після рефакторингу: підсумкова сума на сторінці огляду.
+// ЛР10: арифметику винесено в src/pricing.ts (модульні тести), а ціни звіряються
+// з каталогом-специфікацією - мутація ціни на сторінці більше не проходить непоміченою.
 const ITEMS = [PRODUCTS.backpack, PRODUCTS.boltTShirt, PRODUCTS.onesie];
-const TAX_RATE = 0.08;
-const usd = (value: number): string => `$${value.toFixed(2)}`;
-const cents = (value: number): number => Math.round(value * 100) / 100;
 
 test.describe('Огляд замовлення: підсумкова сума', () => {
   test('Item total дорівнює сумі цін, Total - Item total + податок 8 %', async ({
@@ -15,7 +15,7 @@ test.describe('Огляд замовлення: підсумкова сума', 
     await test.step('Зчитати ціни й додати товари до кошика', async () => {
       for (const name of ITEMS) {
         const card = inventoryPage.product(name);
-        await expect(card.price).toHaveText(/^\$\d+\.\d{2}$/);
+        await expect(card.price).toHaveText(usd(CATALOG_PRICES[name]));
         prices.push(await card.priceValue());
         await card.addToCart();
       }
@@ -32,11 +32,10 @@ test.describe('Огляд замовлення: підсумкова сума', 
       }
     });
     await test.step('Перевірити Item total, податок і Total', async () => {
-      const subtotal = cents(prices.reduce((sum, p) => sum + p, 0));
-      const tax = cents(subtotal * TAX_RATE);
-      await expect(checkoutPage.summary.subtotal).toHaveText(`Item total: ${usd(subtotal)}`);
+      const { itemTotal, tax, total } = orderTotals(prices);
+      await expect(checkoutPage.summary.subtotal).toHaveText(`Item total: ${usd(itemTotal)}`);
       await expect(checkoutPage.summary.tax).toHaveText(`Tax: ${usd(tax)}`);
-      await expect(checkoutPage.summary.total).toHaveText(`Total: ${usd(cents(subtotal + tax))}`);
+      await expect(checkoutPage.summary.total).toHaveText(`Total: ${usd(total)}`);
     });
   });
 });

@@ -1,5 +1,5 @@
 {
-  "name": "qa-automation-lab9",
+  "name": "qa-automation-lab10",
   "version": "1.0.0",
   "description": "",
   "scripts": {
@@ -10,7 +10,12 @@
     "typecheck": "tsc --noEmit",
     "allure:generate": "allure generate allure-results --clean -o allure-report",
     "allure:open": "allure open allure-report",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "test:unit": "vitest run",
+    "test:api": "playwright test --project=api",
+    "test:visual": "playwright test --grep @visual",
+    "test:stability": "playwright test --repeat-each=5 --workers=4",
+    "oracle:experiment": "vitest run --config vitest.experiments.config.mts"
   },
   "keywords": [],
   "author": "",
@@ -25,6 +30,7 @@
     "dotenv": "^18.0.10",
     "eslint": "^10.17.0",
     "typescript": "~6.0.0",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
   }
 }
