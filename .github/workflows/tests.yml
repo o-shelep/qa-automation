@@ -1,0 +1,125 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Варіант 9: облікові дані тестових користувачів - лише з GitHub Secrets.
+# У коді та в цьому файлі їх немає; GitHub маскує значення в журналах як ***.
+env:
+  SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+  SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
+  SAUCE_LOCKED_USERNAME: ${{ secrets.SAUCE_LOCKED_USERNAME }}
+  SAUCE_PROBLEM_USERNAME: ${{ secrets.SAUCE_PROBLEM_USERNAME }}
+  INTERNET_BASIC_USER: ${{ secrets.INTERNET_BASIC_USER }}
+  INTERNET_BASIC_PASSWORD: ${{ secrets.INTERNET_BASIC_PASSWORD }}
+
+jobs:
+  # Рівень 1: швидкі перевірки без браузерів
+  quick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      # Рівень модульних тестів (Vitest): секунди, без браузера
+      - run: npx vitest run
+      - name: Перевірити, що секрети задано
+        run: |
+          for name in SAUCE_USERNAME SAUCE_PASSWORD SAUCE_LOCKED_USERNAME SAUCE_PROBLEM_USERNAME INTERNET_BASIC_USER INTERNET_BASIC_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Секрет $name не задано (Settings → Secrets and variables → Actions)"
+              exit 1
+            fi
+          done
+          echo "Усі секрети задано"
+
+  # Рівень 2: димовий набір, лише якщо швидкі перевірки пройшли
+  smoke:
+    needs: quick
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright test --grep @smoke
+        env:
+          HOME: /root
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: smoke-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  # Рівень 3: повний набір, розбитий на 4 шарди
+  regression:
+    needs: smoke
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright test --shard=${{ matrix.shard }}/4 --reporter=blob,allure-playwright
+        env:
+          HOME: /root
+          SHARD: ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blob-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-results-${{ matrix.shard }}
+          path: allure-results/
+          retention-days: 7
+
+  # Об'єднаний звіт формується і при падінні регресії (саме тоді він і потрібен),
+  # але не тоді, коли регресію пропущено через падіння quick/smoke або прогін скасовано
+  report:
+    needs: regression
+    if: ${{ !cancelled() && needs.regression.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-*
+          path: all-blob-reports
+          merge-multiple: true
+      - run: npx playwright merge-reports --reporter=html ./all-blob-reports
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-report
+          path: playwright-report/
+          retention-days: 7
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+      - run: npx allure generate allure-results --clean -o allure-report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 7

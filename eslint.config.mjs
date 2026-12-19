@@ -2,16 +2,13 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
+  { ignores: ['node_modules', 'playwright-report', 'test-results', 'blob-report', 'allure-*'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['**/*.ts'],
     rules: {
-      'no-console': 'warn',
-      '@typescript-eslint/no-unused-vars': 'error',
+      // Порожній патерн {} - стандартна сигнатура фікстур Playwright
+      'no-empty-pattern': 'off',
     },
-  },
-  {
-    ignores: ['node_modules/', 'coverage/', 'dist/'],
   },
 );

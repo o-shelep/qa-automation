@@ -1,0 +1,32 @@
+# Допоміжний робочий процес для вимірювання часу повного набору БЕЗ шардування.
+# Запускається для pull request (паралельно з Tests) або вручну.
+name: Regression (single job)
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+  SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
+  SAUCE_LOCKED_USERNAME: ${{ secrets.SAUCE_LOCKED_USERNAME }}
+  SAUCE_PROBLEM_USERNAME: ${{ secrets.SAUCE_PROBLEM_USERNAME }}
+  INTERNET_BASIC_USER: ${{ secrets.INTERNET_BASIC_USER }}
+  INTERNET_BASIC_PASSWORD: ${{ secrets.INTERNET_BASIC_PASSWORD }}
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright test
+        env:
+          HOME: /root
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: single-report
+          path: playwright-report/
+          retention-days: 7
